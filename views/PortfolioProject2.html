@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Motion Intelligence: lightweight gesture recognition using smartwatch accelerometer data.">
+  <title>Justin Rhee | Motion Intelligence</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../resources/css/styles.css">
+</head>
+<body>
+  <header>
+    <nav class="navbar navbar-expand-md navbar-dark navbar-custom" aria-label="Main navigation">
+      <div class="container">
+        <a class="navbar-brand" href="home.html">Justin Rhee<span class="brand-dot">.</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="mainNav"><ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link" href="home.html">Home</a></li>
+<li class="nav-item"><a class="nav-link active" href="projects.html">Projects</a></li>
+<li class="nav-item"><a class="nav-link" href="resume.html">Resume</a></li>
+<li class="nav-item"><a class="nav-link" href="hobbies.html">Hobbies</a></li></ul></div>
+      </div>
+    </nav>
+  </header>
+  <main class="container page-shell motion-case">
+    <a class="text-link case-back" href="projects.html#motion-intelligence">&larr; Back to projects</a>
+    <section class="case-hero" aria-labelledby="case-title">
+      <p class="eyebrow eyebrow-light">Machine learning / Signal processing / Portfolio Project 2</p>
+      <h1 id="case-title">Motion Intelligence</h1>
+      <p class="case-lead">A lightweight neural network for human gesture recognition.</p>
+      <p>Gestures offer a natural way to control digital systems. I built a compact 1D CNN to classify arm movements from smartwatch accelerometer data and tested it on a participant it had not seen during training.</p>
+      <div class="case-metrics">
+        <div><strong>96.76%</strong><span>Held-out test accuracy</span></div>
+        <div><strong>20</strong><span>Gesture classes</span></div>
+        <div><strong>0.191 ms</strong><span>Median CPU model inference</span></div>
+      </div>
+      <div class="tech-list"><span class="tech-tag">Python</span><span class="tech-tag">PyTorch</span><span class="tech-tag">NumPy</span><span class="tech-tag">scikit-learn</span></div>
+      <div class="case-actions"><a class="btn btn-light" href="../resources/motion-intelligence/portfolio-project-2.pdf" target="_blank" rel="noopener">View full portfolio (PDF)</a><a class="btn btn-outline-light" href="https://github.com/justinr1266/motion-intelligence" target="_blank" rel="noopener noreferrer">GitHub repository &rarr;</a></div>
+    </section>
+    <section class="case-section" aria-labelledby="dataset-title">
+      <p class="eyebrow">01 / Dataset and preprocessing</p><h2 id="dataset-title">Learning from real movements</h2>
+      <p>The FBK SmartWatch Gestures Dataset contains 3,251 recordings, 64,070 sensor measurements and eight participants. I combined the recordings into a single CSV, checked data quality and class balance, and interpolated each gesture to 32 time steps. Normalization used only training data.</p>
+      <figure><img src="../resources/motion-intelligence/gesture_classes.png" alt="Schematic directions for all 20 gesture classes" width="1821" height="441"><figcaption>All 20 gesture classes; schematic illustrations, not measured trajectories.</figcaption></figure>
+      <figure><img src="../resources/motion-intelligence/signal_interpolation.png" alt="Original X-axis samples and interpolated points for a gesture" width="1181" height="335"><figcaption>Actual class 01 recording: 14 original X-axis samples resampled to 32 points.</figcaption></figure>
+      <p><strong>Participant split:</strong> trained on U01&ndash;U06 (2,450 recordings), validated on U07 (400), and tested on U08 (401). Splitting by person helps evaluate generalization to unfamiliar users.</p>
+    </section>
+    <section class="case-section" aria-labelledby="model-title">
+      <p class="eyebrow">02 / Neural network</p><h2 id="model-title">Learning the order of motion</h2>
+      <p>I compared 27 handcrafted statistical features with ordered acceleration signals. The CNN learns short motion patterns, compresses features through pooling, and produces a score for each gesture. The original model has 24,660 trainable parameters and is about 103 KiB.</p>
+      <figure><img src="../resources/motion-intelligence/cnn_architecture.png" alt="1D CNN architecture: input, convolution and pooling blocks, dense classifier, 20 outputs" width="1812" height="299"><figcaption>Original three-channel CNN architecture.</figcaption></figure>
+      <figure><img src="../resources/motion-intelligence/model_comparison.png" alt="Validation and test accuracy comparison for Random Forest, MLP and CNN" width="1867" height="478"><figcaption>The CNN classified 388 of 401 held-out recordings correctly (macro F1: 0.967).</figcaption></figure>
+      <p>Preserving the sequence worked much better than the statistical baselines. Both the input representation and architecture changed, so the gain cannot be attributed to convolution alone.</p>
+    </section>
+    <section class="case-section" aria-labelledby="experiments-title">
+      <p class="eyebrow">03 / Feature experiments</p><h2 id="experiments-title">Which motion features matter?</h2>
+      <p>I trained nine CNN configurations to compare input resolution and acceleration channels. Using 16 time steps instead of 32 halved the input size with a 1.25 percentage-point validation accuracy drop in the single-seed experiment. Removing the Y-axis caused the largest drop.</p>
+      <figure><img src="../resources/motion-intelligence/cnn_feature_experiments.png" alt="Validation accuracy by temporal resolution and acceleration channel combinations" width="1925" height="670"><figcaption>Validation experiments on U07 with random seed 42.</figcaption></figure>
+      <h3>Adding acceleration magnitude</h3>
+      <p>I added a fourth channel representing overall acceleration magnitude, calculated as the square root of x&sup2; + y&sup2; + z&sup2; before normalization.</p>
+      <div class="case-result"><div><strong>95.92%</strong><span>XYZ mean validation accuracy</span></div><div><strong>98.17%</strong><span>XYZ + magnitude mean validation accuracy</span></div></div>
+      <figure><img src="../resources/motion-intelligence/magnitude_comparison.png" alt="Validation accuracy and variation across three training seeds for XYZ and XYZ plus magnitude" width="2044" height="386"><figcaption>Adding magnitude improved mean validation accuracy by 2.25 percentage points with only 160 extra parameters.</figcaption></figure>
+      <p>The enhanced CNN has not yet been evaluated on the held-out test participant.</p>
+    </section>
+    <section class="case-section" aria-labelledby="conclusion-title">
+      <p class="eyebrow">04 / Takeaways</p><h2 id="conclusion-title">What I learned</h2>
+      <p>Using ordered motion data worked much better than relying on summary statistics. Adding acceleration magnitude improved validation performance while keeping the model compact. I also built a reusable Python inference pipeline to validate, resample, normalize and classify individual gesture recordings.</p>
+      <p><strong>Next steps:</strong> test more people and devices, add live sensor streaming, and handle continuous motion and unknown gestures. Current results use pre-segmented recordings; timing excludes sensor acquisition and preprocessing.</p>
+      <div class="case-actions"><a class="btn btn-primary" href="../resources/motion-intelligence/portfolio-project-2.pdf" target="_blank" rel="noopener">Read the three-page report (PDF)</a><a class="text-link" href="https://github.com/justinr1266/motion-intelligence" target="_blank" rel="noopener noreferrer">Explore the code &rarr;</a></div>
+      <p class="case-reference">Developed for INFO 4604 at the University of Colorado Boulder. Dataset: <a href="https://tev.fbk.eu/resources/smartwatch">FBK SmartWatch Gestures Dataset</a>, research/academic use only. Costante et al., <em>Personalizing a Smartwatch-based Gesture Interface With Transfer Learning</em>, EUSIPCO 2014. Gesture labels: Di Leo et al., <a href="https://doi.org/10.3390/s25123831">Sensors 25 (2025), 3831</a>, Fig. 2.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <span>Justin Rhee &middot; Software Engineering</span>
+      <div class="footer-links"><a href="https://github.com/justinr1266" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/justin-h-rhee/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:justinrhee.career@gmail.com">Email</a></div>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

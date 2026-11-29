@@ -350,10 +350,16 @@
         margin: 6px 0 9px
       }
     }
+    .report-nav { max-width:816px; margin:16px auto 0; padding:0 12px; display:flex; flex-wrap:wrap; gap:12px 24px; font-weight:600; }
+    @media print { .report-nav { display:none; } }
   </style>
 </head>
 
 <body>
+  <nav class="report-nav" aria-label="Report navigation">
+    <a href="projects.html#stock-prediction">&larr; Back to projects</a>
+    <a href="../resources/PortfolioProject1Justin.ipynb" download>Download notebook</a>
+  </nav>
   <section class="page page1">
     <div class="page-header">INFO 4604 / Applied Machine Learning / Portfolio Project 1</div>
     <main class="report-body">
